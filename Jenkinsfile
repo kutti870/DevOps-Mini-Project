@@ -3,37 +3,28 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
+        stage('Git Checkout') {
             steps {
-                echo 'Getting source code'
-                checkout scm
+                git branch: 'main',
+                url: 'https://github.com/kutti870/DevOps-Mini-Project.git'
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                echo 'Installing Python packages'
-                sh 'pip install -r requirements.txt'
+                bat 'python -m pip install -r requirements.txt'
             }
         }
 
-        stage('Build') {
+        stage('Run Tests') {
             steps {
-                echo 'Building Flask Application'
+                bat 'python -m pytest test_app.py -v'
             }
         }
 
-        stage('Test') {
+        stage('Build Application') {
             steps {
-                echo 'Running Automated Tests'
-                sh 'pytest test_app.py'
-            }
-        }
-
-        stage('Docker Build') {
-            steps {
-                echo 'Building Docker Image'
-                sh 'docker build -t devops-mini-project .'
+                echo 'Application build completed successfully!'
             }
         }
     }

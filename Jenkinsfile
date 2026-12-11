@@ -1,56 +1,42 @@
 pipeline {
     agent any
 
-    environment {
-        PYTHON = 'python'
-    }
-
     stages {
 
         stage('Git Checkout') {
             steps {
-                echo 'Checking out source code from GitHub'
                 checkout scm
-            }
-        }
-
-        stage('Check Python') {
-            steps {
-                bat 'python --version'
-                bat 'python -m pip --version'
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                echo 'Installing project dependencies'
-
-                bat 'python -m pip install --upgrade pip'
-
                 bat 'python -m pip install -r requirements.txt'
-
-                bat 'python -m pip install pytest'
-            }
-        }
-
-        stage('Verify Pytest') {
-            steps {
-                echo 'Checking Pytest installation'
-                bat 'python -m pytest --version'
             }
         }
 
         stage('Run Tests') {
             steps {
-                echo 'Running application tests'
                 bat 'python -m pytest test_app.py -v'
             }
         }
 
         stage('Build Application') {
             steps {
-                echo 'Building Flask application'
                 bat 'python -m compileall -q .'
+            }
+        }
+
+        stage('Check Docker') {
+            steps {
+                bat 'docker --version'
+                bat 'docker info'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t devops-mini-project .'
             }
         }
 
@@ -58,15 +44,11 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: CI/CD Pipeline completed successfully!'
+            echo 'SUCCESS: Jenkins CI/CD and Docker Build Completed!'
         }
 
         failure {
-            echo 'FAILURE: Pipeline failed. Check Console Output.'
-        }
-
-        always {
-            echo 'Jenkins Pipeline Execution Completed.'
+            echo 'FAILURE: Check Console Output.'
         }
     }
 }
